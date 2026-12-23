@@ -1,0 +1,1550 @@
+<!DOCTYPE html>
+<html lang="ms">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0">
+    <meta name="theme-color" content="#2563eb">
+    <meta name="mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <title>Rekod Jualan & Komisen (B$)</title>
+    <style>
+        :root {
+            --primary: #2563eb;
+            --primary-hover: #1d4ed8;
+            --header-bg: #e2e8f0;
+            --row-bg: #ffffff;
+            --footer-bg: #e2e8f0;
+            --bg: #f1f5f9;
+            --card: #ffffff;
+            --border: #cbd5e1;
+            --text: #1e293b;
+            --muted: #64748b;
+            --danger: #ef4444;
+            --success: #16a34a;
+            --warn: #d97706;
+
+            --table-font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            --table-font-size: 14px;
+            --table-font-weight: 400;
+            --table-font-style: normal;
+            --table-text-decoration: none;
+            --table-text-color: #1e293b;
+        }
+
+        * {
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        body {
+            background-color: var(--bg);
+            color: var(--text);
+            margin: 0;
+            padding: 10px;
+        }
+
+        .container {
+            max-width: 1340px;
+            margin: 0 auto;
+            background: var(--card);
+            padding: 14px;
+            border-radius: 12px;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.06);
+        }
+
+        /* Header Atas */
+        .top-bar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 10px;
+            margin-bottom: 12px;
+        }
+
+        .status-group {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 6px;
+            align-items: center;
+            width: 100%;
+        }
+
+        .file-status {
+            font-size: 0.78rem;
+            color: var(--muted);
+            background: #f8fafc;
+            padding: 5px 10px;
+            border-radius: 6px;
+            border: 1px solid var(--border);
+            flex: 1 1 auto;
+        }
+
+        .file-status.connected {
+            color: var(--success);
+            background: #f0fdf4;
+            border-color: #86efac;
+            font-weight: 600;
+        }
+
+        .top-right-group {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            width: 100%;
+        }
+
+        .gear-btn {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 6px;
+            background: #f1f5f9;
+            color: var(--text);
+            border: 2px solid var(--text);
+            border-radius: 8px;
+            padding: 10px 14px;
+            min-height: 44px;
+            font-size: 0.92rem;
+            font-weight: 700;
+            cursor: pointer;
+            transition: 0.2s;
+            flex-shrink: 0;
+        }
+
+        .gear-btn:hover, .gear-btn.open {
+            background: var(--primary);
+            color: #fff;
+            border-color: var(--primary);
+        }
+
+        .gear-icon {
+            display: inline-block;
+            transition: transform 0.25s ease;
+        }
+
+        .gear-btn.open .gear-icon {
+            transform: rotate(90deg);
+        }
+
+        .shop-name-input {
+            font-size: 16px;
+            font-weight: bold;
+            text-align: center;
+            padding: 9px 12px;
+            min-height: 44px;
+            border: 2px solid var(--text);
+            border-radius: 8px;
+            flex: 1 1 auto;
+            min-width: 0;
+            outline: none;
+        }
+
+        .shop-name-input:focus {
+            border-color: var(--primary);
+        }
+
+        /* Drawer Tetapan Gear */
+        .settings-drawer {
+            display: none;
+            margin-bottom: 14px;
+            padding: 12px;
+            background: #f8fafc;
+            border: 2px solid #cbd5e1;
+            border-radius: 10px;
+            box-shadow: 0 8px 24px rgba(15, 23, 42, 0.08);
+        }
+
+        .settings-drawer.open {
+            display: block;
+        }
+
+        .settings-drawer-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 10px;
+        }
+
+        .settings-drawer-title {
+            font-weight: 700;
+            font-size: 0.95rem;
+            color: var(--text);
+        }
+
+        .close-drawer-btn {
+            background: #e2e8f0;
+            color: var(--text);
+            border: none;
+            border-radius: 6px;
+            padding: 6px 12px;
+            min-height: 36px;
+            font-weight: 700;
+            cursor: pointer;
+        }
+
+        /* Kawalan Tarikh, Backup & Komisen */
+        .controls {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: space-between;
+            align-items: center;
+            gap: 10px;
+            margin-bottom: 12px;
+            padding: 12px;
+            background: #f1f5f9;
+            border-radius: 8px;
+        }
+
+        .date-control {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 8px;
+            width: 100%;
+        }
+
+        .nav-btn {
+            background: var(--card);
+            border: 2px solid var(--text);
+            border-radius: 8px;
+            padding: 8px 14px;
+            min-width: 46px;
+            min-height: 44px;
+            font-size: 1.1rem;
+            cursor: pointer;
+            transition: 0.2s;
+        }
+
+        .nav-btn:active {
+            background: var(--text);
+            color: #fff;
+        }
+
+        .date-input {
+            padding: 8px 10px;
+            min-height: 44px;
+            font-size: 16px;
+            font-weight: bold;
+            border: 2px solid var(--text);
+            border-radius: 8px;
+            cursor: pointer;
+            flex: 1 1 auto;
+            text-align: center;
+            background: #fff;
+        }
+
+        .sub-controls-row {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
+            width: 100%;
+        }
+
+        .backup-meta {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            gap: 10px;
+            font-size: 0.85rem;
+        }
+
+        .backup-meta label {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            font-weight: 600;
+            cursor: pointer;
+            min-height: 36px;
+        }
+
+        .backup-meta input[type="checkbox"] {
+            width: 18px;
+            height: 18px;
+        }
+
+        .backup-meta select {
+            padding: 6px 8px;
+            border-radius: 6px;
+            border: 1px solid var(--border);
+            background: #fff;
+            font-size: 14px;
+        }
+
+        .commission-control {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 8px;
+            border: 2px solid var(--danger);
+            padding: 6px 12px;
+            min-height: 44px;
+            border-radius: 8px;
+            background: #fff5f5;
+        }
+
+        .commission-control label {
+            color: var(--danger);
+            font-weight: bold;
+            font-size: 0.9rem;
+        }
+
+        .commission-input {
+            width: 68px;
+            padding: 4px 6px;
+            font-size: 16px;
+            font-weight: bold;
+            text-align: center;
+            border: 1px solid var(--danger);
+            border-radius: 6px;
+            color: var(--danger);
+            background: #fff;
+        }
+
+        .toolbar-panel {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            gap: 8px;
+            margin-bottom: 10px;
+            padding: 10px 12px;
+            border-radius: 8px;
+            font-size: 0.85rem;
+        }
+
+        .toolbar-panel:last-child {
+            margin-bottom: 0;
+        }
+
+        .column-visibility-bar { background: #eff6ff; border: 1px solid #bfdbfe; }
+        .theme-bar { background: #faf5ff; border: 1px solid #e9d5ff; }
+        .text-style-bar { background: #f0fdf4; border: 1px solid #bbf7d0; }
+
+        .panel-title {
+            font-weight: 700;
+            color: #1e3a8a;
+            width: 100%;
+        }
+
+        .theme-bar .panel-title { color: #6b21a8; }
+        .text-style-bar .panel-title { color: #166534; }
+
+        .col-toggle, .color-chip, .style-chip {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            background: #fff;
+            border: 1px solid #93c5fd;
+            border-radius: 6px;
+            padding: 6px 10px;
+            min-height: 38px;
+            cursor: pointer;
+            font-weight: 600;
+            user-select: none;
+        }
+
+        .color-chip { border-color: #d8b4fe; }
+        .style-chip { border-color: #86efac; }
+
+        .color-chip input[type="color"],
+        .style-chip input[type="color"] {
+            width: 26px;
+            height: 24px;
+            border: none;
+            padding: 0;
+            background: transparent;
+            cursor: pointer;
+        }
+
+        .style-select, .style-number {
+            padding: 6px 8px;
+            min-height: 38px;
+            border: 1px solid #86efac;
+            border-radius: 6px;
+            background: #fff;
+            font-weight: 600;
+            font-size: 14px;
+            color: var(--text);
+        }
+
+        .style-number { width: 64px; text-align: center; }
+
+        .style-btn {
+            background: #fff;
+            color: #166534;
+            border: 1px solid #86efac;
+            border-radius: 6px;
+            padding: 6px 12px;
+            min-width: 38px;
+            min-height: 38px;
+            font-size: 0.9rem;
+            font-weight: 700;
+            cursor: pointer;
+        }
+
+        .style-btn.active {
+            background: #16a34a;
+            color: #fff;
+            border-color: #16a34a;
+        }
+
+        .mini-btn {
+            background: var(--primary);
+            color: #fff;
+            border: none;
+            border-radius: 6px;
+            padding: 8px 12px;
+            min-height: 38px;
+            font-size: 0.84rem;
+            font-weight: 700;
+            cursor: pointer;
+        }
+
+        .mini-btn.gray { background: #64748b; }
+
+        .col-hidden { display: none !important; }
+
+        /* Jadual + Sticky Kiri untuk Telefon */
+        .scroll-hint {
+            font-size: 0.78rem;
+            color: var(--muted);
+            margin-bottom: 6px;
+            display: flex;
+            justify-content: space-between;
+        }
+
+        .table-wrapper {
+            overflow-x: auto;
+            -webkit-overflow-scrolling: touch;
+            border-radius: 6px;
+            margin-bottom: 14px;
+        }
+
+        table {
+            border-collapse: separate;
+            border-spacing: 0;
+            table-layout: fixed;
+            width: max-content;
+            min-width: 100%;
+        }
+
+        th, td {
+            border-right: 1.5px solid #334155;
+            border-bottom: 1.5px solid #334155;
+            padding: 6px 6px;
+            text-align: center;
+            position: relative;
+            overflow: hidden;
+            font-family: var(--table-font-family);
+            font-size: var(--table-font-size);
+            font-style: var(--table-font-style);
+            text-decoration: var(--table-text-decoration);
+            color: var(--table-text-color);
+        }
+
+        th:first-child, td:first-child {
+            border-left: 1.5px solid #334155;
+        }
+
+        thead th {
+            border-top: 1.5px solid #334155;
+            background-color: var(--header-bg);
+            font-weight: 700;
+            vertical-align: middle;
+            user-select: none;
+        }
+
+        /* Sticky kolum No & Nama Barang bila scroll mendatar di telefon */
+        .sticky-col-0 {
+            position: sticky;
+            left: 0;
+            z-index: 3;
+            background-color: inherit;
+        }
+
+        thead th.sticky-col-0,
+        thead th.sticky-col-1 {
+            z-index: 5;
+            background-color: var(--header-bg);
+        }
+
+        tbody td.sticky-col-0,
+        tbody td.sticky-col-1 {
+            background-color: var(--row-bg);
+        }
+
+        .sticky-col-1 {
+            position: sticky;
+            left: var(--col0-width, 46px);
+            z-index: 3;
+            box-shadow: 2px 0 5px rgba(15, 23, 42, 0.08);
+        }
+
+        tbody tr {
+            background-color: var(--row-bg);
+        }
+
+        tbody td {
+            font-weight: var(--table-font-weight);
+        }
+
+        .col-resizer {
+            position: absolute;
+            top: 0;
+            right: 0;
+            width: 12px;
+            height: 100%;
+            cursor: col-resize;
+            touch-action: none;
+            background: transparent;
+            z-index: 6;
+        }
+
+        .col-resizer:hover, .col-resizer.resizing {
+            background: var(--primary);
+        }
+
+        .row-resizer {
+            position: absolute;
+            left: 0;
+            bottom: 0;
+            width: 100%;
+            height: 9px;
+            cursor: row-resize;
+            touch-action: none;
+            background: transparent;
+            z-index: 6;
+        }
+
+        .row-resizer:hover, .row-resizer.resizing {
+            background: var(--primary);
+        }
+
+        td input {
+            width: 100%;
+            padding: 6px 4px;
+            border: 1px solid transparent;
+            border-radius: 4px;
+            text-align: center;
+            background: transparent;
+            font-family: var(--table-font-family);
+            font-size: 16px;
+            font-weight: var(--table-font-weight);
+            font-style: var(--table-font-style);
+            text-decoration: var(--table-text-decoration);
+            color: var(--table-text-color);
+        }
+
+        td input.text-left { text-align: left; }
+
+        td input:focus {
+            outline: none;
+            border-color: var(--primary);
+            background: rgba(255, 255, 255, 0.95);
+        }
+
+        .price-box {
+            display: flex;
+            align-items: center;
+            gap: 3px;
+            padding: 2px 5px;
+            border-radius: 5px;
+            background: rgba(255, 255, 255, 0.78);
+            border: 1px solid #cbd5e1;
+        }
+
+        .price-prefix {
+            font-weight: 700;
+            color: var(--table-text-color);
+            font-family: var(--table-font-family);
+            font-size: 0.85rem;
+            user-select: none;
+            flex-shrink: 0;
+        }
+
+        .price-box input {
+            padding: 4px 2px;
+            border: none;
+            background: transparent;
+            text-align: right;
+            min-width: 0;
+        }
+
+        .price-box:focus-within {
+            border-color: var(--primary);
+            box-shadow: 0 0 0 2px rgba(37, 99, 235, 0.15);
+        }
+
+        .readonly-cell {
+            background-color: rgba(248, 250, 252, 0.9);
+        }
+
+        tfoot td {
+            font-weight: 700;
+            background-color: var(--footer-bg);
+            border-top: 2px solid #334155;
+        }
+
+        .total-label {
+            text-align: right;
+            border: none !important;
+            background: transparent !important;
+            padding-right: 10px;
+        }
+
+        .total-blank {
+            border: none !important;
+            background: transparent !important;
+        }
+
+        /* Butang Tindakan Mesra Sentuhan */
+        .actions {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+            gap: 8px;
+            margin-top: 10px;
+        }
+
+        .btn {
+            padding: 11px 12px;
+            min-height: 44px;
+            border: none;
+            border-radius: 8px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: 0.2s;
+            font-size: 0.86rem;
+            text-align: center;
+        }
+
+        .btn-primary { background: var(--primary); color: white; }
+        .btn-primary:hover { background: var(--primary-hover); }
+        .btn-success { background: var(--success); color: white; }
+        .btn-warn { background: var(--warn); color: white; }
+        .btn-secondary { background: #475569; color: white; }
+        .btn-clear { background: #fee2e2; color: var(--danger); }
+
+        .desktop-only { display: inline-block; }
+
+        @media (min-width: 768px) {
+            body { padding: 20px; }
+            .container { padding: 24px; }
+            .status-group { width: auto; }
+            .top-right-group { width: auto; }
+            .shop-name-input { width: 240px; }
+            .date-control { width: auto; }
+            .sub-controls-row { width: auto; flex: 1 1 auto; justify-content: flex-end; }
+            .scroll-hint { display: none; }
+        }
+
+        @media print {
+            .actions, .nav-btn, .top-bar, .backup-meta, .settings-drawer, .col-resizer, .row-resizer, .scroll-hint {
+                display: none !important;
+            }
+            .sticky-col-0, .sticky-col-1 { position: static !important; box-shadow: none !important; }
+            .container { box-shadow: none; padding: 0; }
+            body { background: white; padding: 0; }
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <div class="top-bar">
+        <div class="status-group">
+            <div id="folderStatus" class="file-status">Simpanan: Storan Peranti (Auto)</div>
+            <div id="backupStatus" class="file-status">Backup terakhir: Belum ada</div>
+        </div>
+        <div class="top-right-group">
+            <button type="button" id="gearBtn" class="gear-btn" aria-expanded="false" aria-controls="settingsDrawer" onclick="toggleSettingsDrawer()">
+                <span class="gear-icon">⚙️</span>
+                <span>Tetapan</span>
+            </button>
+            <input type="text" id="shopName" class="shop-name-input" placeholder="Nama kedai" value="Nama Kedai">
+        </div>
+    </div>
+
+    <div id="settingsDrawer" class="settings-drawer" role="region" aria-label="Tetapan Paparan, Warna dan Teks">
+        <div class="settings-drawer-header">
+            <span class="settings-drawer-title">Tetapan Jadual &amp; Penampilan</span>
+            <button type="button" class="close-drawer-btn" onclick="toggleSettingsDrawer(false)">✕ Tutup</button>
+        </div>
+
+        <div class="toolbar-panel column-visibility-bar">
+            <span class="panel-title">Paparan Kolum:</span>
+            <label class="col-toggle">
+                <input type="checkbox" id="toggleNetUnit" checked onchange="setColumnVisibility('net-unit', this.checked)">
+                Harga dipotong komisen seunit
+            </label>
+            <label class="col-toggle">
+                <input type="checkbox" id="toggleNetTotalAll" checked onchange="setColumnVisibility('net-total-all', this.checked)">
+                Harga dipotong komisen keseluruhan
+            </label>
+            <label class="col-toggle">
+                <input type="checkbox" id="toggleGrossSold" checked onchange="setColumnVisibility('gross-sold', this.checked)">
+                Jumlah Harga terjual
+            </label>
+            <button type="button" class="mini-btn" onclick="toggleAllThreeColumns()">Show / Hide Ketiga-tiga</button>
+            <button type="button" class="mini-btn gray" onclick="resetSizes()">Reset Saiz Kolum &amp; Baris</button>
+        </div>
+
+        <div class="toolbar-panel theme-bar">
+            <span class="panel-title">Warna Tema:</span>
+            <label class="color-chip">
+                Header
+                <input type="color" id="colorHeader" value="#e2e8f0" onchange="updateColors()">
+            </label>
+            <label class="color-chip">
+                Baris
+                <input type="color" id="colorRow" value="#ffffff" onchange="updateColors()">
+            </label>
+            <label class="color-chip">
+                Total
+                <input type="color" id="colorFooter" value="#e2e8f0" onchange="updateColors()">
+            </label>
+            <label class="color-chip">
+                Butang
+                <input type="color" id="colorPrimary" value="#2563eb" onchange="updateColors()">
+            </label>
+            <button type="button" class="mini-btn gray" onclick="resetColors()">Reset Warna</button>
+        </div>
+
+        <div class="toolbar-panel text-style-bar">
+            <span class="panel-title">Teks / Font:</span>
+            <select id="fontFamilySelect" class="style-select" onchange="updateTextStyle()">
+                <option value="'Segoe UI', Tahoma, Geneva, Verdana, sans-serif">Segoe UI</option>
+                <option value="Arial, Helvetica, sans-serif">Arial</option>
+                <option value="Calibri, 'Segoe UI', sans-serif">Calibri</option>
+                <option value="Georgia, 'Times New Roman', serif">Georgia</option>
+                <option value="'Courier New', monospace">Courier New</option>
+            </select>
+            <label class="style-chip">
+                Saiz (px)
+                <input type="number" id="fontSizeInput" class="style-number" min="10" max="28" step="0.5" value="14" onchange="updateTextStyle()">
+            </label>
+            <button type="button" id="btnBold" class="style-btn" onclick="toggleTextFlag('bold')"><b>B</b></button>
+            <button type="button" id="btnItalic" class="style-btn" onclick="toggleTextFlag('italic')"><i>I</i></button>
+            <button type="button" id="btnUnderline" class="style-btn" onclick="toggleTextFlag('underline')"><u>U</u></button>
+            <label class="style-chip">
+                Warna Teks
+                <input type="color" id="colorText" value="#1e293b" onchange="updateTextStyle()">
+            </label>
+            <button type="button" class="mini-btn gray" onclick="resetTextStyle()">Reset Teks</button>
+        </div>
+    </div>
+
+    <div class="controls">
+        <div class="date-control">
+            <button class="nav-btn" onclick="changeDate(-1)" title="Hari Sebelumnya">⬅</button>
+            <input type="date" id="salesDate" class="date-input">
+            <button class="nav-btn" onclick="changeDate(1)" title="Hari Seterusnya">➡</button>
+        </div>
+
+        <div class="sub-controls-row">
+            <div class="backup-meta">
+                <label>
+                    <input type="checkbox" id="autoBackupEnabled" checked>
+                    Auto-backup
+                </label>
+                <label>
+                    Selang:
+                    <select id="backupIntervalMin">
+                        <option value="5">5 min</option>
+                        <option value="15">15 min</option>
+                        <option value="30" selected>30 min</option>
+                        <option value="60">60 min</option>
+                    </select>
+                </label>
+            </div>
+
+            <div class="commission-control">
+                <label for="commissionRate">Komisen (%):</label>
+                <input type="number" id="commissionRate" class="commission-input" inputmode="decimal" min="0" max="100" step="0.1" value="20">
+            </div>
+        </div>
+    </div>
+
+    <div class="scroll-hint">
+        <span>↔️ Leret jadual ke kiri/kanan untuk lihat semua kolum</span>
+        <span>Tarik tepi sel untuk ubah saiz</span>
+    </div>
+
+    <div class="table-wrapper">
+        <table id="salesTable">
+            <colgroup id="tableColgroup">
+                <col data-col="0" style="width: 46px;">
+                <col data-col="1" style="width: 175px;">
+                <col data-col="2" style="width: 125px;">
+                <col data-col="3" style="width: 92px;">
+                <col data-col="4" class="col-net-unit" style="width: 135px;">
+                <col data-col="5" class="col-net-total-all" style="width: 145px;">
+                <col data-col="6" style="width: 98px;">
+                <col data-col="7" class="col-gross-sold" style="width: 125px;">
+                <col data-col="8" style="width: 145px;">
+            </colgroup>
+            <thead>
+                <tr>
+                    <th class="sticky-col-0">No<div class="col-resizer" data-col="0"></div></th>
+                    <th class="sticky-col-1">Nama barang / makan dijual<div class="col-resizer" data-col="1"></div></th>
+                    <th>Harga barang<div class="col-resizer" data-col="2"></div></th>
+                    <th>Total unit<div class="col-resizer" data-col="3"></div></th>
+                    <th class="col-net-unit">Total Harga dipotong komisen seunit<div class="col-resizer" data-col="4"></div></th>
+                    <th class="col-net-total-all">Total Harga dipotong komisen keseluruhan<div class="col-resizer" data-col="5"></div></th>
+                    <th>Jumlah unit terjual<div class="col-resizer" data-col="6"></div></th>
+                    <th class="col-gross-sold">Jumlah Harga terjual<div class="col-resizer" data-col="7"></div></th>
+                    <th>Jumlah Harga selepas dipotong komisen<div class="col-resizer" data-col="8"></div></th>
+                </tr>
+            </thead>
+            <tbody id="tableBody"></tbody>
+            <tfoot>
+                <tr>
+                    <td colspan="2" class="total-label">Total --&gt;</td>
+                    <td class="total-blank"></td>
+                    <td id="sumTotalUnit">0</td>
+                    <td class="readonly-cell col-net-unit">-</td>
+                    <td id="sumNetTotalAll" class="col-net-total-all">B$ 0.00</td>
+                    <td id="sumSoldUnit">0</td>
+                    <td id="sumGrossSold" class="col-gross-sold">B$ 0.00</td>
+                    <td id="sumNetSold">B$ 0.00</td>
+                </tr>
+            </tfoot>
+        </table>
+    </div>
+
+    <div class="actions">
+        <button class="btn btn-primary" onclick="addRow()">+ Tambah Baris</button>
+        <button class="btn btn-warn" onclick="runBackupNow('manual')">Backup Sekarang (Tarikh &amp; Jam)</button>
+        <button class="btn btn-success desktop-only" id="btnLinkFolder" onclick="linkBackupFolder()">Hubungkan Folder (PC)</button>
+        <button class="btn btn-secondary" onclick="exportMainJson()">Simpan / Kongsi JSON</button>
+        <button class="btn btn-secondary" onclick="document.getElementById('importJsonInput').click()">Muat Naik JSON</button>
+        <input type="file" id="importJsonInput" accept=".json,application/json" style="display:none" onchange="importJsonFile(event)">
+        <button class="btn btn-clear" onclick="clearCurrentDate()">Kosongkan Tarikh Ini</button>
+        <button class="btn btn-secondary" onclick="window.print()">Cetak / PDF</button>
+    </div>
+</div>
+
+<script>
+    const DB_KEY = 'brunei_sales_db_v1';
+    const META_KEY = 'brunei_sales_backup_meta_v1';
+    const COL_VIS_KEY = 'brunei_sales_col_vis_v1';
+    const SIZES_KEY = 'brunei_sales_sizes_v1';
+    const COLORS_KEY = 'brunei_sales_colors_v1';
+    const TEXT_STYLE_KEY = 'brunei_sales_text_style_v1';
+    const DEFAULT_COMMISSION = 20;
+
+    const DEFAULT_COL_WIDTHS = [46, 175, 125, 92, 135, 145, 98, 125, 145];
+    const DEFAULT_COLORS = {
+        header: '#e2e8f0',
+        row: '#ffffff',
+        footer: '#e2e8f0',
+        primary: '#2563eb'
+    };
+    const DEFAULT_TEXT_STYLE = {
+        fontFamily: "'Segoe UI', Tahoma, Geneva, Verdana, sans-serif",
+        fontSize: 14,
+        bold: false,
+        italic: false,
+        underline: false,
+        color: '#1e293b'
+    };
+
+    const salesDateInput = document.getElementById('salesDate');
+    const shopNameInput = document.getElementById('shopName');
+    const commissionInput = document.getElementById('commissionRate');
+    const tableBody = document.getElementById('tableBody');
+    const folderStatusEl = document.getElementById('folderStatus');
+    const backupStatusEl = document.getElementById('backupStatus');
+    const autoBackupCheckbox = document.getElementById('autoBackupEnabled');
+    const backupIntervalSelect = document.getElementById('backupIntervalMin');
+    const gearBtn = document.getElementById('gearBtn');
+    const settingsDrawer = document.getElementById('settingsDrawer');
+    const btnLinkFolder = document.getElementById('btnLinkFolder');
+
+    let dirHandle = null;
+    let backupTimer = null;
+
+    // Sembunyikan butang folder desktop jika peranti tidak menyokong (contohnya Android)
+    if (!('showDirectoryPicker' in window) && btnLinkFolder) {
+        btnLinkFolder.style.display = 'none';
+    }
+
+    salesDateInput.value = new Date().toISOString().split('T')[0];
+
+    function toggleSettingsDrawer(forceState) {
+        const nextOpen = typeof forceState === 'boolean'
+            ? forceState
+            : !settingsDrawer.classList.contains('open');
+        settingsDrawer.classList.toggle('open', nextOpen);
+        gearBtn.classList.toggle('open', nextOpen);
+        gearBtn.setAttribute('aria-expanded', String(nextOpen));
+    }
+
+    document.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape' && settingsDrawer.classList.contains('open')) {
+            toggleSettingsDrawer(false);
+        }
+    });
+
+    document.addEventListener('click', (e) => {
+        if (!settingsDrawer.classList.contains('open')) return;
+        const clickedInside = settingsDrawer.contains(e.target) || gearBtn.contains(e.target);
+        if (!clickedInside) {
+            toggleSettingsDrawer(false);
+        }
+    });
+
+    function formatB(val) {
+        return `B$ ${Number(val || 0).toFixed(2)}`;
+    }
+
+    /* ---------------- Saiz & Style Teks ---------------- */
+    function getTextStyle() {
+        try {
+            return { ...DEFAULT_TEXT_STYLE, ...(JSON.parse(localStorage.getItem(TEXT_STYLE_KEY)) || {}) };
+        } catch {
+            return { ...DEFAULT_TEXT_STYLE };
+        }
+    }
+
+    function applyTextStyle(style) {
+        const root = document.documentElement;
+        root.style.setProperty('--table-font-family', style.fontFamily);
+        root.style.setProperty('--table-font-size', `${Number(style.fontSize) || 14}px`);
+        root.style.setProperty('--table-font-weight', style.bold ? '700' : '400');
+        root.style.setProperty('--table-font-style', style.italic ? 'italic' : 'normal');
+        root.style.setProperty('--table-text-decoration', style.underline ? 'underline' : 'none');
+        root.style.setProperty('--table-text-color', style.color || '#1e293b');
+
+        document.getElementById('fontFamilySelect').value = style.fontFamily;
+        document.getElementById('fontSizeInput').value = Number(style.fontSize) || 14;
+        document.getElementById('colorText').value = style.color || '#1e293b';
+        document.getElementById('btnBold').classList.toggle('active', Boolean(style.bold));
+        document.getElementById('btnItalic').classList.toggle('active', Boolean(style.italic));
+        document.getElementById('btnUnderline').classList.toggle('active', Boolean(style.underline));
+    }
+
+    function updateTextStyle() {
+        const current = getTextStyle();
+        const next = {
+            ...current,
+            fontFamily: document.getElementById('fontFamilySelect').value,
+            fontSize: Math.min(28, Math.max(10, parseFloat(document.getElementById('fontSizeInput').value) || 14)),
+            color: document.getElementById('colorText').value
+        };
+        localStorage.setItem(TEXT_STYLE_KEY, JSON.stringify(next));
+        applyTextStyle(next);
+    }
+
+    function toggleTextFlag(flag) {
+        const current = getTextStyle();
+        const next = { ...current, [flag]: !current[flag] };
+        localStorage.setItem(TEXT_STYLE_KEY, JSON.stringify(next));
+        applyTextStyle(next);
+    }
+
+    function resetTextStyle() {
+        localStorage.removeItem(TEXT_STYLE_KEY);
+        applyTextStyle(DEFAULT_TEXT_STYLE);
+    }
+
+    /* ---------------- Warna Tema ---------------- */
+    function getColors() {
+        try {
+            return { ...DEFAULT_COLORS, ...(JSON.parse(localStorage.getItem(COLORS_KEY)) || {}) };
+        } catch {
+            return { ...DEFAULT_COLORS };
+        }
+    }
+
+    function applyColors(colors) {
+        const root = document.documentElement;
+        root.style.setProperty('--header-bg', colors.header);
+        root.style.setProperty('--row-bg', colors.row);
+        root.style.setProperty('--footer-bg', colors.footer);
+        root.style.setProperty('--primary', colors.primary);
+
+        document.getElementById('colorHeader').value = colors.header;
+        document.getElementById('colorRow').value = colors.row;
+        document.getElementById('colorFooter').value = colors.footer;
+        document.getElementById('colorPrimary').value = colors.primary;
+    }
+
+    function updateColors() {
+        const colors = {
+            header: document.getElementById('colorHeader').value,
+            row: document.getElementById('colorRow').value,
+            footer: document.getElementById('colorFooter').value,
+            primary: document.getElementById('colorPrimary').value
+        };
+        localStorage.setItem(COLORS_KEY, JSON.stringify(colors));
+        applyColors(colors);
+    }
+
+    function resetColors() {
+        localStorage.removeItem(COLORS_KEY);
+        applyColors(DEFAULT_COLORS);
+    }
+
+    /* ---------------- Saiz Kolum & Baris (Mouse + Touch) ---------------- */
+    function getSizes() {
+        try {
+            const parsed = JSON.parse(localStorage.getItem(SIZES_KEY)) || {};
+            return {
+                cols: Array.isArray(parsed.cols) && parsed.cols.length === 9 ? parsed.cols : [...DEFAULT_COL_WIDTHS],
+                rowHeights: parsed.rowHeights || {}
+            };
+        } catch {
+            return { cols: [...DEFAULT_COL_WIDTHS], rowHeights: {} };
+        }
+    }
+
+    function saveSizes(sizes) {
+        localStorage.setItem(SIZES_KEY, JSON.stringify(sizes));
+    }
+
+    function applySizes() {
+        const sizes = getSizes();
+        sizes.cols.forEach((w, idx) => {
+            const colEl = document.querySelector(`#tableColgroup col[data-col="${idx}"]`);
+            if (colEl) colEl.style.width = `${w}px`;
+        });
+        document.documentElement.style.setProperty('--col0-width', `${sizes.cols[0]}px`);
+        tableBody.querySelectorAll('tr').forEach(tr => {
+            const idx = tr.dataset.rowIndex;
+            if (sizes.rowHeights[idx]) {
+                tr.style.height = `${sizes.rowHeights[idx]}px`;
+            }
+        });
+    }
+
+    function resetSizes() {
+        localStorage.removeItem(SIZES_KEY);
+        tableBody.querySelectorAll('tr').forEach(tr => { tr.style.height = ''; });
+        applySizes();
+    }
+
+    function getClientX(ev) {
+        return ev.touches && ev.touches.length ? ev.touches[0].clientX : ev.clientX;
+    }
+
+    function getClientY(ev) {
+        return ev.touches && ev.touches.length ? ev.touches[0].clientY : ev.clientY;
+    }
+
+    function initResizers() {
+        document.querySelectorAll('.col-resizer').forEach(handle => {
+            const startResize = (e) => {
+                e.preventDefault();
+                const colIdx = Number(handle.dataset.col);
+                const colEl = document.querySelector(`#tableColgroup col[data-col="${colIdx}"]`);
+                const startX = getClientX(e);
+                const startWidth = colEl ? parseFloat(colEl.style.width) || DEFAULT_COL_WIDTHS[colIdx] : DEFAULT_COL_WIDTHS[colIdx];
+                handle.classList.add('resizing');
+
+                const onMove = (ev) => {
+                    const nextW = Math.max(42, startWidth + (getClientX(ev) - startX));
+                    if (colEl) colEl.style.width = `${nextW}px`;
+                    if (colIdx === 0) {
+                        document.documentElement.style.setProperty('--col0-width', `${nextW}px`);
+                    }
+                };
+
+                const onEnd = () => {
+                    handle.classList.remove('resizing');
+                    document.removeEventListener('mousemove', onMove);
+                    document.removeEventListener('mouseup', onEnd);
+                    document.removeEventListener('touchmove', onMove);
+                    document.removeEventListener('touchend', onEnd);
+                    const sizes = getSizes();
+                    sizes.cols[colIdx] = parseFloat(colEl.style.width) || DEFAULT_COL_WIDTHS[colIdx];
+                    saveSizes(sizes);
+                };
+
+                document.addEventListener('mousemove', onMove);
+                document.addEventListener('mouseup', onEnd);
+                document.addEventListener('touchmove', onMove, { passive: false });
+                document.addEventListener('touchend', onEnd);
+            };
+
+            handle.addEventListener('mousedown', startResize);
+            handle.addEventListener('touchstart', startResize, { passive: false });
+        });
+    }
+
+    function attachRowResizer(tr, rowIdx) {
+        const handle = tr.querySelector('.row-resizer');
+        if (!handle) return;
+
+        const startResize = (e) => {
+            e.preventDefault();
+            const startY = getClientY(e);
+            const startH = tr.getBoundingClientRect().height;
+            handle.classList.add('resizing');
+
+            const onMove = (ev) => {
+                const nextH = Math.max(38, startH + (getClientY(ev) - startY));
+                tr.style.height = `${nextH}px`;
+            };
+
+            const onEnd = () => {
+                handle.classList.remove('resizing');
+                document.removeEventListener('mousemove', onMove);
+                document.removeEventListener('mouseup', onEnd);
+                document.removeEventListener('touchmove', onMove);
+                document.removeEventListener('touchend', onEnd);
+                const sizes = getSizes();
+                sizes.rowHeights[rowIdx] = Math.round(tr.getBoundingClientRect().height);
+                saveSizes(sizes);
+            };
+
+            document.addEventListener('mousemove', onMove);
+            document.addEventListener('mouseup', onEnd);
+            document.addEventListener('touchmove', onMove, { passive: false });
+            document.addEventListener('touchend', onEnd);
+        };
+
+        handle.addEventListener('mousedown', startResize);
+        handle.addEventListener('touchstart', startResize, { passive: false });
+    }
+
+    /* ---------------- Show / Hide Kolum ---------------- */
+    function getColVisibility() {
+        try {
+            return {
+                'net-unit': true,
+                'net-total-all': true,
+                'gross-sold': true,
+                ...(JSON.parse(localStorage.getItem(COL_VIS_KEY)) || {})
+            };
+        } catch {
+            return { 'net-unit': true, 'net-total-all': true, 'gross-sold': true };
+        }
+    }
+
+    function applyColumnVisibility() {
+        const vis = getColVisibility();
+        const map = {
+            'net-unit': 'toggleNetUnit',
+            'net-total-all': 'toggleNetTotalAll',
+            'gross-sold': 'toggleGrossSold'
+        };
+
+        Object.entries(map).forEach(([colKey, checkboxId]) => {
+            const visible = vis[colKey] !== false;
+            const cb = document.getElementById(checkboxId);
+            if (cb) cb.checked = visible;
+
+            document.querySelectorAll(`.col-${colKey}`).forEach(el => {
+                el.classList.toggle('col-hidden', !visible);
+            });
+        });
+    }
+
+    function setColumnVisibility(colKey, visible) {
+        const vis = getColVisibility();
+        vis[colKey] = Boolean(visible);
+        localStorage.setItem(COL_VIS_KEY, JSON.stringify(vis));
+        applyColumnVisibility();
+    }
+
+    function toggleAllThreeColumns() {
+        const vis = getColVisibility();
+        const anyVisible = vis['net-unit'] !== false || vis['net-total-all'] !== false || vis['gross-sold'] !== false;
+        const nextState = !anyVisible;
+        localStorage.setItem(COL_VIS_KEY, JSON.stringify({
+            'net-unit': nextState,
+            'net-total-all': nextState,
+            'gross-sold': nextState
+        }));
+        applyColumnVisibility();
+    }
+
+    /* ---------------- Backup & Fail ---------------- */
+    function getTimestampLabel() {
+        const now = new Date();
+        const pad = (n) => String(n).padStart(2, '0');
+        return `${now.getFullYear()}-${pad(now.getMonth() + 1)}-${pad(now.getDate())}_${pad(now.getHours())}-${pad(now.getMinutes())}-${pad(now.getSeconds())}`;
+    }
+
+    function getBackupMeta() {
+        try {
+            return JSON.parse(localStorage.getItem(META_KEY)) || {
+                lastBackupAt: 0,
+                lastBackupText: 'Belum ada',
+                autoEnabled: true,
+                intervalMin: 30
+            };
+        } catch {
+            return { lastBackupAt: 0, lastBackupText: 'Belum ada', autoEnabled: true, intervalMin: 30 };
+        }
+    }
+
+    function setBackupMeta(patch) {
+        const next = { ...getBackupMeta(), ...patch };
+        localStorage.setItem(META_KEY, JSON.stringify(next));
+        backupStatusEl.textContent = `Backup: ${next.lastBackupText}`;
+    }
+
+    function getAllDatabase() {
+        const raw = localStorage.getItem(DB_KEY);
+        if (raw) {
+            try { return JSON.parse(raw); } catch {}
+        }
+        return { shopName: shopNameInput.value || 'Nama Kedai', records: {} };
+    }
+
+    function saveAllDatabase(db) {
+        localStorage.setItem(DB_KEY, JSON.stringify(db));
+        syncMainFileToFolder(db);
+        maybeAutoBackup(db);
+    }
+
+    async function linkBackupFolder() {
+        if (!('showDirectoryPicker' in window)) {
+            alert('Peranti ini tidak menyokong akses folder terus. Guna butang Simpan / Kongsi JSON untuk sandaran.');
+            return;
+        }
+        try {
+            dirHandle = await window.showDirectoryPicker({ mode: 'readwrite' });
+            folderStatusEl.textContent = `Folder: ${dirHandle.name} (Auto-simpan aktif)`;
+            folderStatusEl.classList.add('connected');
+
+            try {
+                const mainHandle = await dirHandle.getFileHandle('data-jualan.json');
+                const file = await mainHandle.getFile();
+                const text = await file.text();
+                if (text.trim()) {
+                    const parsed = JSON.parse(text);
+                    if (parsed && parsed.records) {
+                        localStorage.setItem(DB_KEY, JSON.stringify(parsed));
+                        shopNameInput.value = parsed.shopName || 'Nama Kedai';
+                        loadDataForDate(salesDateInput.value);
+                    }
+                }
+            } catch {}
+
+            const db = getAllDatabase();
+            await syncMainFileToFolder(db);
+            await runBackupNow('folder-linked');
+        } catch (err) {
+            if (err.name !== 'AbortError') {
+                console.error(err);
+                alert('Gagal menghubungkan folder.');
+            }
+        }
+    }
+
+    async function writeFileInFolder(filename, content) {
+        if (!dirHandle) return false;
+        const fh = await dirHandle.getFileHandle(filename, { create: true });
+        const writable = await fh.createWritable();
+        await writable.write(content);
+        await writable.close();
+        return true;
+    }
+
+    async function syncMainFileToFolder(db) {
+        if (!dirHandle) return;
+        try {
+            await writeFileInFolder('data-jualan.json', JSON.stringify(db, null, 2));
+        } catch (err) {
+            console.warn('Gagal sync data-jualan.json:', err);
+            folderStatusEl.textContent = 'Folder: Kebenaran tamat, klik hubungkan semula';
+            folderStatusEl.classList.remove('connected');
+        }
+    }
+
+    async function saveOrShareFile(filename, content, allowShareSheet = false) {
+        const blob = new Blob([content], { type: 'application/json' });
+
+        // Guna Web Share API jika pengguna klik simpan/backup manual di telefon
+        if (allowShareSheet && navigator.canShare && navigator.share) {
+            try {
+                const file = new File([blob], filename, { type: 'application/json' });
+                if (navigator.canShare({ files: [file] })) {
+                    await navigator.share({
+                        files: [file],
+                        title: filename
+                    });
+                    return;
+                }
+            } catch (err) {
+                if (err.name === 'AbortError') return;
+            }
+        }
+
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = filename;
+        a.click();
+        URL.revokeObjectURL(url);
+    }
+
+    async function runBackupNow(reason = 'auto', snapshotData = null) {
+        const db = snapshotData || getAllDatabase();
+        const stamp = getTimestampLabel();
+        const prefix = (reason === 'old-data-import' || reason === 'old-data-clear')
+            ? 'backup-data-lama'
+            : 'backup-data-jualan';
+        const filename = `${prefix}_${stamp}.json`;
+        const payload = JSON.stringify({
+            backupReason: reason,
+            backedUpAt: new Date().toISOString(),
+            ...db
+        }, null, 2);
+
+        let savedToFolder = false;
+        if (dirHandle) {
+            try {
+                await writeFileInFolder(filename, payload);
+                savedToFolder = true;
+            } catch (err) {
+                console.warn('Gagal tulis backup ke folder:', err);
+            }
+        }
+
+        if (!savedToFolder) {
+            await saveOrShareFile(filename, payload, reason === 'manual');
+        }
+
+        const humanTime = new Date().toLocaleString('ms-BN', { hour12: false });
+        setBackupMeta({
+            lastBackupAt: Date.now(),
+            lastBackupText: `${humanTime} (${filename})`
+        });
+    }
+
+    function maybeAutoBackup(db) {
+        if (!autoBackupCheckbox.checked) return;
+        const meta = getBackupMeta();
+        const intervalMs = (Number(backupIntervalSelect.value) || 30) * 60 * 1000;
+        if (Date.now() - (meta.lastBackupAt || 0) >= intervalMs) {
+            runBackupNow('auto-interval', db);
+        }
+    }
+
+    function startBackupScheduler() {
+        if (backupTimer) clearInterval(backupTimer);
+        backupTimer = setInterval(() => {
+            if (!autoBackupCheckbox.checked) return;
+            const db = getAllDatabase();
+            if (Object.keys(db.records || {}).length > 0) maybeAutoBackup(db);
+        }, 60 * 1000);
+    }
+
+    function exportMainJson() {
+        const db = getAllDatabase();
+        saveOrShareFile('data-jualan.json', JSON.stringify(db, null, 2), true);
+    }
+
+    async function importJsonFile(event) {
+        const file = event.target.files[0];
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = async (e) => {
+            try {
+                const parsed = JSON.parse(e.target.result);
+                if (!parsed.records) throw new Error('Format tidak sah');
+
+                const existingDb = getAllDatabase();
+                if (Object.keys(existingDb.records || {}).length > 0) {
+                    await runBackupNow('old-data-import', existingDb);
+                }
+
+                Object.keys(parsed.records).forEach(dateKey => {
+                    const rec = parsed.records[dateKey];
+                    if (rec && (rec.commission === undefined || rec.commission === null || rec.commission === '')) {
+                        rec.commission = DEFAULT_COMMISSION;
+                    }
+                });
+
+                localStorage.setItem(DB_KEY, JSON.stringify(parsed));
+                shopNameInput.value = parsed.shopName || 'Nama Kedai';
+                loadDataForDate(salesDateInput.value);
+                await syncMainFileToFolder(parsed);
+                alert('Data JSON berjaya dimuat naik! Data lama telah di-backup automatik.');
+            } catch {
+                alert('Fail JSON tidak sah.');
+            }
+        };
+        reader.readAsText(file);
+        event.target.value = '';
+    }
+
+    autoBackupCheckbox.addEventListener('change', () => setBackupMeta({ autoEnabled: autoBackupCheckbox.checked }));
+    backupIntervalSelect.addEventListener('change', () => setBackupMeta({ intervalMin: Number(backupIntervalSelect.value) }));
+
+    shopNameInput.addEventListener('input', () => {
+        const db = getAllDatabase();
+        db.shopName = shopNameInput.value;
+        saveAllDatabase(db);
+    });
+
+    function changeDate(days) {
+        const current = new Date(salesDateInput.value);
+        current.setDate(current.getDate() + days);
+        salesDateInput.value = current.toISOString().split('T')[0];
+        loadDataForDate(salesDateInput.value);
+    }
+
+    salesDateInput.addEventListener('change', () => loadDataForDate(salesDateInput.value));
+    commissionInput.addEventListener('input', () => {
+        calculateAll();
+        saveCurrentData();
+    });
+
+    function createRow(index, data = {}) {
+        const tr = document.createElement('tr');
+        tr.dataset.rowIndex = index;
+        tr.innerHTML = `
+            <td class="sticky-col-0">${index}<div class="row-resizer"></div></td>
+            <td class="sticky-col-1"><input type="text" class="text-left item-name" placeholder="Nama item..." value="${data.name || ''}"></td>
+            <td>
+                <div class="price-box">
+                    <span class="price-prefix">B$</span>
+                    <input type="number" class="item-price" inputmode="decimal" step="0.01" min="0" placeholder="0.00" value="${data.price ?? ''}">
+                </div>
+            </td>
+            <td><input type="number" class="total-unit" inputmode="numeric" min="0" placeholder="0" value="${data.totalUnit ?? ''}"></td>
+            <td class="readonly-cell net-unit col-net-unit">${formatB(0)}</td>
+            <td class="readonly-cell net-total-all col-net-total-all">${formatB(0)}</td>
+            <td><input type="number" class="sold-unit" inputmode="numeric" min="0" placeholder="0" value="${data.soldUnit ?? ''}"></td>
+            <td class="readonly-cell gross-sold col-gross-sold">${formatB(0)}</td>
+            <td class="readonly-cell net-sold">${formatB(0)}</td>
+        `;
+
+        tr.querySelectorAll('input').forEach(input => {
+            input.addEventListener('input', () => {
+                calculateAll();
+                saveCurrentData();
+            });
+        });
+
+        attachRowResizer(tr, index);
+        tableBody.appendChild(tr);
+    }
+
+    function addRow() {
+        const rowCount = tableBody.querySelectorAll('tr').length;
+        createRow(rowCount + 1);
+        applySizes();
+        applyColumnVisibility();
+        saveCurrentData();
+    }
+
+    function calculateAll() {
+        const commPercent = parseFloat(commissionInput.value) || 0;
+        const commFactor = 1 - (commPercent / 100);
+
+        let sumNetTotalAll = 0;
+        let sumTotalUnit = 0;
+        let sumSoldUnit = 0;
+        let sumGrossSold = 0;
+        let sumNetSold = 0;
+
+        tableBody.querySelectorAll('tr').forEach(tr => {
+            const price = parseFloat(tr.querySelector('.item-price').value) || 0;
+            const totalUnit = parseFloat(tr.querySelector('.total-unit').value) || 0;
+            const soldUnit = parseFloat(tr.querySelector('.sold-unit').value) || 0;
+
+            const netUnit = price * commFactor;
+            const netTotalAll = netUnit * totalUnit;
+            const grossSold = price * soldUnit;
+            const netSold = netUnit * soldUnit;
+
+            tr.querySelector('.net-unit').textContent = formatB(netUnit);
+            tr.querySelector('.net-total-all').textContent = formatB(netTotalAll);
+            tr.querySelector('.gross-sold').textContent = formatB(grossSold);
+            tr.querySelector('.net-sold').textContent = formatB(netSold);
+
+            sumNetTotalAll += netTotalAll;
+            sumTotalUnit += totalUnit;
+            sumSoldUnit += soldUnit;
+            sumGrossSold += grossSold;
+            sumNetSold += netSold;
+        });
+
+        document.getElementById('sumTotalUnit').textContent = sumTotalUnit;
+        document.getElementById('sumNetTotalAll').textContent = formatB(sumNetTotalAll);
+        document.getElementById('sumSoldUnit').textContent = sumSoldUnit;
+        document.getElementById('sumGrossSold').textContent = formatB(sumGrossSold);
+        document.getElementById('sumNetSold').textContent = formatB(sumNetSold);
+    }
+
+    function saveCurrentData() {
+        const dateStr = salesDateInput.value;
+        const rows = [];
+        tableBody.querySelectorAll('tr').forEach(tr => {
+            rows.push({
+                name: tr.querySelector('.item-name').value,
+                price: tr.querySelector('.item-price').value,
+                totalUnit: tr.querySelector('.total-unit').value,
+                soldUnit: tr.querySelector('.sold-unit').value
+            });
+        });
+
+        const commVal = commissionInput.value === '' ? DEFAULT_COMMISSION : commissionInput.value;
+        const db = getAllDatabase();
+        db.shopName = shopNameInput.value;
+        db.records[dateStr] = {
+            commission: commVal,
+            rows
+        };
+        saveAllDatabase(db);
+    }
+
+    function loadDataForDate(dateStr) {
+        const db = getAllDatabase();
+        if (db.shopName) shopNameInput.value = db.shopName;
+
+        tableBody.innerHTML = '';
+        const record = db.records[dateStr];
+
+        if (record) {
+            commissionInput.value = record.commission ?? DEFAULT_COMMISSION;
+            const rows = record.rows || [];
+            if (rows.length > 0) {
+                rows.forEach((row, idx) => createRow(idx + 1, row));
+            } else {
+                for (let i = 1; i <= 10; i++) createRow(i);
+            }
+        } else {
+            commissionInput.value = DEFAULT_COMMISSION;
+            for (let i = 1; i <= 10; i++) createRow(i);
+        }
+
+        calculateAll();
+        applySizes();
+        applyColumnVisibility();
+    }
+
+    async function clearCurrentDate() {
+        if (!confirm('Anda pasti mahu kosongkan semua rekod untuk tarikh ini? Data lama akan di-backup dahulu.')) return;
+        const db = getAllDatabase();
+        if (db.records[salesDateInput.value]) {
+            await runBackupNow('old-data-clear', db);
+            delete db.records[salesDateInput.value];
+            saveAllDatabase(db);
+        }
+        loadDataForDate(salesDateInput.value);
+    }
+
+    applyColors(getColors());
+    applyTextStyle(getTextStyle());
+    initResizers();
+
+    const initMeta = getBackupMeta();
+    autoBackupCheckbox.checked = initMeta.autoEnabled !== false;
+    backupIntervalSelect.value = String(initMeta.intervalMin || 30);
+    backupStatusEl.textContent = `Backup: ${initMeta.lastBackupText || 'Belum ada'}`;
+
+    loadDataForDate(salesDateInput.value);
+    startBackupScheduler();
+</script>
+
+</body>
+</html>
